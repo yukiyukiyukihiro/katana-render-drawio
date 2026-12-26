@@ -2,38 +2,21 @@ use super::js_runtime_resources::{DrawioResource, DrawioResourceCatalog};
 use super::js_runtime_scripts::DrawioRuntimeScripts;
 use crate::markdown::color_preset::DiagramColorPreset;
 use crate::markdown::diagram_js_runtime::DiagramV8Runtime;
+
+#[path = "js_runtime_svg_response.rs"]
+mod svg_response;
 #[cfg(test)]
-use crate::markdown::runtime_resource_loader::{
-    BundledResource, RuntimeResourceLoader as runtime_resource_loader,
-};
+#[path = "js_runtime_test_loader.rs"]
+mod test_loader;
 #[cfg(test)]
-use std::path::Path;
+use svg_response::ensure_svg;
+use svg_response::rendered_svg;
+#[cfg(test)]
+use test_loader::read_drawio_bundle;
 
 pub(super) struct DrawioJsRuntimeOps;
 
 impl DrawioJsRuntimeOps {
-    #[cfg(test)]
-    pub(super) fn render(
-        source: &str,
-        drawio_js: &Path,
-        preset: &DiagramColorPreset,
-    ) -> Result<String, String> {
-        Self::render_with_origin(source, drawio_js, preset, false)
-    }
-
-    #[cfg(test)]
-    pub(super) fn render_with_origin(
-        source: &str,
-        drawio_js: &Path,
-        preset: &DiagramColorPreset,
-        bundled: bool,
-    ) -> Result<String, String> {
-        let bundle =
-            runtime_resource_loader::read(drawio_js, bundled.then_some(BundledResource::Drawio))
-                .map_err(|error| format!("Failed to read Draw.io JavaScript bundle: {error}"))?;
-        Self::render_bundle(source, &bundle, preset)
-    }
-
     pub(super) fn render_bundle(
         source: &str,
         bundle: &str,
@@ -83,26 +66,6 @@ fn resource_json(resource: &DrawioResource) -> serde_json::Value {
         "encoding": resource.encoding.as_str(),
         "external": resource.external,
     })
-}
-
-#[cfg(test)]
-fn read_drawio_bundle(drawio_js: &Path) -> Result<String, String> {
-    runtime_resource_loader::read_file(drawio_js)
-        .map_err(|error| format!("Failed to read Draw.io JavaScript bundle: {error}"))
-}
-
-fn ensure_svg(svg: &str) -> Result<(), String> {
-    if svg.contains("<svg") && svg.contains("</svg>") {
-        return Ok(());
-    }
-    Err("Draw.io JavaScript did not return SVG markup".to_string())
-}
-
-fn rendered_svg(svg: String) -> Result<String, String> {
-    match ensure_svg(&svg) {
-        Ok(()) => Ok(svg),
-        Err(error) => Err(error),
-    }
 }
 
 #[cfg(test)]

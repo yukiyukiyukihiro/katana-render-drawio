@@ -1,0 +1,125 @@
+use super::*;
+
+#[test]
+fn fake_bundle_uses_official_reference_viewport() {
+    let path = temp_runtime_path("kdr-drawio-reference-viewport-unit");
+    let bundle = fake_bundle()
+        .replace(
+            "GraphViewer.createViewerForElement = function createViewerForElement(_container, callback) {",
+            r#"GraphViewer.createViewerForElement = function createViewerForElement(_container, callback) {
+  const initialContainer = `${_container.clientWidth}x${_container.clientHeight}`;"#,
+        )
+        .replace(r#"  svg.setAttribute("width", "20");"#, r#"  svg.setAttribute("width", "1600");"#)
+        .replace(
+            r#"  svg.setAttribute("viewBox", "0 0 20 10");"#,
+            OFFICIAL_REFERENCE_VIEWPORT_BUNDLE_HOOK,
+        );
+    assert!(std::fs::write(&path, bundle).is_ok());
+
+    let rendered =
+        DrawioJsRuntimeOps::render("<mxGraphModel />", &path, DiagramColorPreset::light());
+
+    assert!(
+        rendered.as_ref().is_ok_and(|svg| {
+            svg.contains(r#"data-viewport="1520x845""#)
+                && svg.contains(r#"data-initial-container="0x0""#)
+                && svg.contains(r#"data-constrained-container="1496x10""#)
+                && svg.contains(r#"data-min-width-container="1496x665""#)
+                && svg.contains(r#"data-explicit-container="1126x665""#)
+        }),
+        "{rendered:?}"
+    );
+}
+
+#[test]
+fn fake_bundle_resolves_cisco_stencil_placeholder_colors() {
+    let path = temp_runtime_path("krr-drawio-cisco-placeholder-unit");
+    assert!(std::fs::write(&path, fake_bundle_with_cisco_placeholders()).is_ok());
+
+    let source = r##"<mxGraphModel><root><mxCell id="cisco" style="shape=mxgraph.cisco.misc.access_point;html=1;fillColor=#10739E;strokeColor=#ffffff;" vertex="1" /></root></mxGraphModel>"##;
+    let rendered = DrawioJsRuntimeOps::render(source, &path, DiagramColorPreset::dark());
+
+    assert!(
+        rendered.as_ref().is_ok_and(|svg| {
+            svg.contains(r##"fill="#54a9ce""##)
+                && svg.contains(r##"stroke="#ffffff""##)
+                && svg.contains(r##"stroke="#121212""##)
+                && !svg.contains("light-dark(fillcolor")
+        }),
+        "{rendered:?}"
+    );
+}
+
+#[test]
+fn fake_bundle_uses_stencil_default_for_unresolved_placeholder() {
+    let path = temp_runtime_path("kdr-drawio-stencil-default-color-unit");
+    assert!(std::fs::write(&path, fake_bundle_with_unresolved_stencil_color()).is_ok());
+
+    let source = r##"<mxGraphModel><root><mxCell id="salesforce" style="shape=mxgraph.salesforce.web2;html=1;fillColor=#e5e5e5;" vertex="1" /></root></mxGraphModel>"##;
+    let rendered = DrawioJsRuntimeOps::render(source, &path, DiagramColorPreset::dark());
+
+    assert!(
+        rendered
+            .as_ref()
+            .is_ok_and(|svg| svg.contains(r##"fill="#032d60""##) && !svg.contains("fillcolor2")),
+        "{rendered:?}"
+    );
+}
+
+#[test]
+fn fake_bundle_reports_runtime_error() {
+    let path = temp_runtime_path("kdr-drawio-runtime-error-unit");
+    assert!(std::fs::write(&path, "window.GraphViewer = {};").is_ok());
+
+    let rendered =
+        DrawioJsRuntimeOps::render("<mxGraphModel />", &path, DiagramColorPreset::light());
+
+    assert!(rendered.is_err());
+}
+
+#[test]
+fn render_reports_missing_bundle_through_surface_path() {
+    let result = DrawioJsRuntimeOps::render(
+        "<mxGraphModel />",
+        std::path::Path::new("target/kdr-tests/missing-drawio-render.js"),
+        DiagramColorPreset::dark(),
+    );
+
+    assert!(result.is_err());
+}
+
+#[test]
+fn request_fields_come_from_preset_not_global_state() -> Result<(), String> {
+    DiagramColorPreset::set_dark_mode(true);
+    let request = DrawioRenderRequest::new("<mxGraphModel />", DiagramColorPreset::light())?;
+
+    assert!(!request.dark_mode);
+    assert_eq!(request.background, "transparent");
+    Ok(())
+}
+
+#[test]
+fn cached_remote_image_is_embedded_from_packaged_resources() -> Result<(), String> {
+    const URL: &str = "https://upload.wikimedia.org/wikipedia/de/8/89/FirefoxLogo.svg";
+    let path = temp_runtime_path("kdr-drawio-cached-remote-image");
+    RuntimeAsset::drawio().materialize_at(path.clone())?;
+    let source = format!(
+        r#"<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="2" style="shape=image;image={URL}" vertex="1" parent="1"><mxGeometry width="230" height="220" as="geometry"/></mxCell></root></mxGraphModel>"#
+    );
+
+    let rendered = DrawioJsRuntimeOps::render(&source, &path, DiagramColorPreset::dark());
+    let _ = std::fs::remove_file(path);
+
+    assert!(
+        rendered
+            .as_ref()
+            .is_ok_and(|svg| { svg.contains("data:image/svg+xml;base64,") && !svg.contains(URL) }),
+        "{rendered:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn rendered_svg_rejects_plain_text_from_runtime() {
+    assert!(rendered_svg("plain text".to_string()).is_err());
+}

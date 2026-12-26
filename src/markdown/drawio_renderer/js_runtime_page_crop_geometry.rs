@@ -43,9 +43,8 @@ pub(super) fn svg_canvas_box(svg: &str) -> Option<SvgBox> {
     let root = svg.split_once("<svg")?.1.split_once('>')?.0;
     let values = svg_attribute(root, "viewBox")
         .split_whitespace()
-        .map(str::parse)
-        .collect::<Result<Vec<f64>, _>>()
-        .ok()?;
+        .map(parse_svg_number)
+        .collect::<Option<Vec<_>>>()?;
     let [x, y, width, height] = values.as_slice() else {
         return None;
     };
@@ -71,11 +70,15 @@ pub(super) fn svg_cell_rect_box(svg: &str, cell_id: &str) -> Option<SvgBox> {
     let group = svg.split_once(&cell_marker)?.1.split_once("</g>")?.0;
     let rect = group.split_once("<rect")?.1.split_once('>')?.0;
     let (translate_x, translate_y) = svg_group_translate(group);
+    let x = parse_svg_number(svg_attribute(rect, "x"))?;
+    let y = parse_svg_number(svg_attribute(rect, "y"))?;
+    let width = parse_svg_number(svg_attribute(rect, "width"))?;
+    let height = parse_svg_number(svg_attribute(rect, "height"))?;
     Some(SvgBox {
-        x: svg_attribute(rect, "x").parse::<f64>().ok()? + translate_x,
-        y: svg_attribute(rect, "y").parse::<f64>().ok()? + translate_y,
-        width: svg_attribute(rect, "width").parse().ok()?,
-        height: svg_attribute(rect, "height").parse().ok()?,
+        x: x + translate_x,
+        y: y + translate_y,
+        width,
+        height,
     })
 }
 
@@ -93,18 +96,24 @@ pub(super) fn svg_cell_stroked_path_box(svg: &str, cell_id: &str) -> Option<SvgB
     let ["M", x, y, "H", right, "V", bottom, ..] = values.as_slice() else {
         return None;
     };
-    let (x, y, right, bottom) = (
-        x.parse::<f64>().ok()?,
-        y.parse::<f64>().ok()?,
-        right.parse::<f64>().ok()?,
-        bottom.parse::<f64>().ok()?,
-    );
+    let x = parse_svg_number(x)?;
+    let y = parse_svg_number(y)?;
     Some(SvgBox {
         x,
         y,
-        width: right - x,
-        height: bottom - y,
+        width: parse_svg_number(right)? - x,
+        height: parse_svg_number(bottom)? - y,
     })
+}
+
+fn parse_svg_number(value: &str) -> Option<f64> {
+    match value.parse() {
+        Ok(number) => Some(number),
+        Err(error) => {
+            tracing::debug!(%error, "Draw.io SVG geometry contains an invalid number");
+            None
+        }
+    }
 }
 
 pub(super) fn svg_group_translate(group: &str) -> (f64, f64) {
@@ -115,15 +124,15 @@ pub(super) fn svg_group_translate(group: &str) -> (f64, f64) {
     else {
         return (0.0, 0.0);
     };
-    let values = value
+    let Some(values) = value
         .split([',', ' '])
         .filter(|value| !value.is_empty())
-        .map(str::parse)
-        .collect::<Result<Vec<f64>, _>>();
-    let Some((x, y)) = values
-        .ok()
-        .and_then(|values| values.first().zip(values.get(1)).map(|(x, y)| (*x, *y)))
+        .map(parse_svg_number)
+        .collect::<Option<Vec<_>>>()
     else {
+        return (0.0, 0.0);
+    };
+    let Some((x, y)) = values.first().zip(values.get(1)).map(|(x, y)| (*x, *y)) else {
         return (0.0, 0.0);
     };
     (x, y)
@@ -160,34 +169,8 @@ pub(super) fn sketch_stack_layout_crop_matches(
         && canvas.y <= f64::from(origin)
 }
 
-pub(super) fn normal_crop_is_smaller_than_special(
-    svg: &str,
-    special_canvas: Option<SvgBox>,
-) -> bool {
-    let Some(canvas) = svg_canvas_box(svg) else {
-        return false;
-    };
-    let Some(special_canvas) = special_canvas else {
-        return false;
-    };
-    svg_canvas_contains_cells(svg, ["board", "column-a", "column-b", "column-c"])
-        && canvas.width < special_canvas.width
-        && canvas.height <= special_canvas.height
-}
-
-pub(super) fn render_sketch_bundle_with_normal_crop_control(
-    source: &str,
-    bundle: &str,
-    control_source: &str,
-    control_bundle: &str,
-    prefix: &str,
-) -> (Result<String, String>, Result<String, String>) {
-    let path = temp_runtime_path(&format!("{prefix}-rendered"));
-    let control_path = temp_runtime_path(&format!("{prefix}-normal-control"));
-    assert!(std::fs::write(&path, bundle).is_ok());
-    assert!(std::fs::write(&control_path, control_bundle).is_ok());
-    let preset = DiagramColorPreset::dark();
-    let rendered = DrawioJsRuntimeOps::render(source, &path, preset);
-    let control = DrawioJsRuntimeOps::render(control_source, &control_path, preset);
-    (rendered, control)
-}
+#[path = "js_runtime_page_crop_geometry_render_support.rs"]
+mod render_support;
+pub(super) use render_support::{
+    normal_crop_is_smaller_than_special, render_sketch_bundle_with_normal_crop_control,
+};

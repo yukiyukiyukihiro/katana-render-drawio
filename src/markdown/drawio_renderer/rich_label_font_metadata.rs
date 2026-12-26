@@ -32,8 +32,12 @@ fn is_bundled_font_metadata(node: Node<'_, '_>) -> bool {
 }
 
 fn is_bundled_font_url(value: &str) -> bool {
-    let Ok(url) = url::Url::parse(value) else {
-        return false;
+    let url = match url::Url::parse(value) {
+        Ok(url) => url,
+        Err(error) => {
+            tracing::debug!(%error, "Draw.io font metadata has an invalid URL");
+            return false;
+        }
     };
     if url.scheme() != "https"
         || url.host_str() != Some("fonts.googleapis.com")
