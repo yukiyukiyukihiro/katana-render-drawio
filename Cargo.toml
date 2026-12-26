@@ -81,7 +81,7 @@ path = "tests/drawio_cli.rs"
 [dependencies]
 anyhow = "1"
 katana-diagram-bridge = { version = "0.1.25" }
-katana-js-runtime = { version = "0.1.2" }
+katana-js-runtime = { version = "0.1.3" }
 katana-render-contract = { version = "0.1.0" }
 katana-render-support = { version = "0.1.0" }
 katana-render-drawio-assets = "0.4.26"

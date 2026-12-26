@@ -41,7 +41,7 @@ fn main() -> anyhow::Result<()> {
             output,
             runtime,
         } => render(&input, output.as_deref(), runtime),
-        Command::Rasterize { input, output } => rasterize::rasterize(&input, &output),
+        Command::Rasterize { input, output } => rasterize::Rasterizer::rasterize(&input, &output),
     }
 }
 

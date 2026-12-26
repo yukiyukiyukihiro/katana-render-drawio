@@ -6,6 +6,7 @@ import { officialGeneratorFingerprint } from "./official-generator-fingerprint";
 
 const OFFICIAL_FILES = [
   "official-renderer.ts",
+  "official-page-svg.ts",
   "official-resource-resolver.ts",
   "official-runtime-determinism.ts",
   "official-source-fonts.ts",

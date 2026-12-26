@@ -184,7 +184,7 @@ fn cached_or_fetch(
                 return Err("Draw.io external icon budget timed out".to_string());
             }
             let bytes = transport.fetch(url, deadline)?;
-            validate_png(&bytes)?;
+            icon_validation::validate_png(&bytes)?;
             Ok(CachedIcon {
                 bytes: bytes.into(),
             })
@@ -193,20 +193,8 @@ fn cached_or_fetch(
     Ok(value.bytes.clone())
 }
 
-fn validate_png(bytes: &[u8]) -> Result<(), String> {
-    if bytes.len() > MAX_ICON_BYTES || !bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-        return Err("Draw.io external icon is not a PNG".to_string());
-    }
-    let dimensions =
-        image::ImageReader::with_format(std::io::Cursor::new(bytes), image::ImageFormat::Png)
-            .into_dimensions()
-            .map_err(|error| format!("Draw.io external icon dimensions failed: {error}"))?;
-    if dimensions.0 == 0 || dimensions.1 == 0 || dimensions.0 > 4096 || dimensions.1 > 4096 {
-        return Err("Draw.io external icon dimensions are invalid".to_string());
-    }
-    Ok(())
-}
-
+#[path = "js_runtime_external_icon_validation.rs"]
+mod icon_validation;
 #[cfg(test)]
 #[path = "js_runtime_external_resources_tests.rs"]
 mod tests;

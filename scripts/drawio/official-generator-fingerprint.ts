@@ -4,6 +4,7 @@ import path from "node:path";
 
 const OFFICIAL_RENDERER_FILES = [
   "official-renderer.ts",
+  "official-page-svg.ts",
   "official-resource-resolver.ts",
   "official-runtime-determinism.ts",
   "official-source-fonts.ts",
