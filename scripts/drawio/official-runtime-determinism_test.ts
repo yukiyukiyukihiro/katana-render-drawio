@@ -1,70 +1,33 @@
 import { expect, test } from "bun:test";
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import path from "node:path";
 import { type Context, createContext, runInContext } from "node:vm";
 
+import {
+  sampleDateCallInTimezone,
+  sampleDateToStringInTimezone,
+  sampleLocaleCalls,
+  sampleFormattedPlaceholderInTimezone,
+} from "./official-determinism-samples";
 import { installDrawioDeterminism } from "./official-runtime-determinism";
-import type { DeterminismChildMode } from "./official-runtime-determinism-child";
 
 const FIXED_NOW = Date.parse("2026-01-01T00:00:00.000Z");
 const SHARED_DOM_BROWSER_GLOBALS = readFileSync(
   new URL(import.meta.resolve("katana-diagram-bridge-scripts/dom/browser_globals.js")),
   "utf8",
 );
-const EMBEDDED_DRAWIO_GLOBALS = readFileSync(
-  new URL(
-    "../../src/markdown/drawio_renderer/js_runtime/drawio_globals.js",
-    import.meta.url,
-  ),
-  "utf8",
-);
+const EMBEDDED_DRAWIO_GLOBALS = ["drawio_globals.js", "drawio_dom_classes.js"]
+  .map((file) =>
+    readFileSync(
+      new URL(`../../src/markdown/drawio_renderer/js_runtime/${file}`, import.meta.url),
+      "utf8",
+    ),
+  )
+  .join("\n");
 
 type DeterminismSample = {
   clock: number;
   randoms: number[];
 };
-
-function sampleInChild(mode: DeterminismChildMode, timezone: string, locale?: string): string {
-  const result = spawnSync(
-    process.execPath,
-    [path.join(import.meta.dir, "official-runtime-determinism-child.ts"), mode],
-    {
-      env: { ...process.env, TZ: timezone, ...(locale ? { LANG: locale, LC_ALL: locale } : {}) },
-      encoding: "utf8",
-    },
-  );
-  expect(result.status).toBe(0);
-  expect(result.stderr).toBe("");
-  return result.stdout;
-}
-
-function sampleDateCallInTimezone(timezone: string): string {
-  return sampleInChild("date-call", timezone);
-}
-
-function sampleDateToStringInTimezone(timezone: string): string {
-  return sampleInChild("date-string", timezone);
-}
-
-function sampleLocaleCalls(
-  timezone: string,
-  locale: string,
-): {
-  date: string;
-  string: string;
-  time: string;
-} {
-  return JSON.parse(sampleInChild("locale", timezone, locale)) as {
-    date: string;
-    string: string;
-    time: string;
-  };
-}
-
-function sampleFormattedPlaceholderInTimezone(timezone: string): string {
-  return sampleInChild("formatted", timezone);
-}
 
 type Runtime = {
   createContext: () => Context;
