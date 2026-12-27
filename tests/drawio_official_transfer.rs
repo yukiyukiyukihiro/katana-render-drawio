@@ -5,7 +5,7 @@ use katana_render_runtime::markdown::drawio_renderer::DrawioRendererOps;
 use katana_render_runtime::markdown::{DiagramBlock, DiagramKind, DiagramResult};
 #[path = "support/katana_transfer.rs"]
 mod katana_transfer;
-use katana_transfer::{TestResult, env_guard, missing_runtime_path, test_error};
+use katana_transfer::{TestResult, TransferFixture};
 #[path = "support/drawio_fixture.rs"]
 mod drawio_fixture;
 use drawio_fixture::SIMPLE_DRAWIO_XML;
@@ -28,7 +28,7 @@ const OFFICIAL_STENCIL_DRAWIO_XML: &str = r#"<mxGraphModel><root>
 
 #[test]
 fn renders_key_drawio_cases_when_runtime_is_available() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     if DrawioRendererOps::find_drawio_js()?.is_none() {
         return Ok(());
     }
@@ -48,7 +48,7 @@ fn renders_key_drawio_cases_when_runtime_is_available() -> TestResult<()> {
 
 #[test]
 fn renders_official_aws4_fixture_when_runtime_is_available() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     if DrawioRendererOps::find_drawio_js()?.is_none() {
         return Ok(());
     }
@@ -63,7 +63,7 @@ fn renders_official_aws4_fixture_when_runtime_is_available() -> TestResult<()> {
 
 #[test]
 fn returns_not_installed_without_drawio_js() -> TestResult<()> {
-    let missing_path = missing_runtime_path("drawio-official");
+    let missing_path = TransferFixture::missing_runtime_path("drawio-official");
 
     let result = DrawioRendererOps::render_drawio_with_runtime_path(
         &drawio_block(SIMPLE_DRAWIO_XML),
@@ -77,7 +77,9 @@ fn returns_not_installed_without_drawio_js() -> TestResult<()> {
 
 fn render_with_official_drawio_js(source: &str) -> TestResult<DiagramResult> {
     let Some(drawio_js) = DrawioRendererOps::find_drawio_js()? else {
-        return Err(test_error("Draw.io JavaScript must exist before rendering"));
+        return Err(TransferFixture::test_error(
+            "Draw.io JavaScript must exist before rendering",
+        ));
     };
     Ok(DrawioRendererOps::render_drawio_with_runtime_path(
         &drawio_block(source),
@@ -96,6 +98,8 @@ fn drawio_block(source: &str) -> DiagramBlock {
 fn expect_drawio_svg(result: DiagramResult) -> TestResult<String> {
     match result {
         DiagramResult::Ok(svg) => Ok(svg),
-        other => Err(test_error(format!("Expected Draw.io SVG, got {other:?}"))),
+        other => Err(TransferFixture::test_error(format!(
+            "Expected Draw.io SVG, got {other:?}"
+        ))),
     }
 }

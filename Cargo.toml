@@ -1,6 +1,6 @@
 [package]
 name = "katana-render-drawio"
-version = "0.4.27"
+version = "0.4.28"
 edition = "2024"
 rust-version = "1.96.0"
 license = "MIT"
@@ -80,12 +80,12 @@ path = "tests/drawio_cli.rs"
 
 [dependencies]
 anyhow = "1"
-katana-diagram-bridge = { version = "0.1.25" }
+katana-diagram-bridge = { version = "0.1.26" }
 katana-js-runtime = { version = "0.1.3" }
-katana-render-contract = { version = "0.1.0" }
-katana-render-support = { version = "0.1.0" }
+katana-render-contract = { version = "0.1.1" }
+katana-render-support = { version = "0.1.1" }
 katana-render-drawio-assets = "0.4.26"
-katana-svg-engine = { version = "0.4.51" }
+katana-svg-engine = { version = "0.4.52" }
 katana-render-html = { version = "0.4.27" }
 base64 = "0.23"
 brotli-decompressor = "6.4.2"
@@ -109,6 +109,6 @@ url = { version = "2.5", features = ["serde"] }
 xmltree = "0.12"
 
 [dev-dependencies]
-katana-render-support = { version = "0.1.0", features = ["test-support"] }
+katana-render-support = { version = "0.1.1", features = ["test-support"] }
 rstest = { version = "0.29.1", default-features = false }
 tempfile = "3.27.0"

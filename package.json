@@ -6,7 +6,7 @@
     "macos-proof": "python3 -B node_modules/katana-render-validation/scripts/macos_proof/collect_all.py --repo yukiyukiyukihiro/katana-render-drawio"
   },
   "devDependencies": {
-    "katana-diagram-bridge-scripts": "github:yukiyukiyukihiro/katana-svg-engine#2a2d227a7ec27cda8ed210aa5d8b139b7430ac4e",
-    "katana-render-validation": "github:yukiyukiyukihiro/katana-render-validation#7dd20ab416a14d44646bb2983862e491064454da"
+    "katana-diagram-bridge-scripts": "github:yukiyukiyukihiro/katana-svg-engine#e180f6b86baed84eaad05f526b9a75407308f5a1",
+    "katana-render-validation": "github:yukiyukiyukihiro/katana-render-validation#5bc2a09275d7e20339de4b3a6828cb65538bfabe"
   }
 }

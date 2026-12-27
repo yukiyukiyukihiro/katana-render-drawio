@@ -6,14 +6,16 @@ pub(super) fn render_packaged_drawio(
 ) -> TestResult<String> {
     let drawio_js = DrawioRendererOps::find_drawio_js()
         .map_err(std::io::Error::other)?
-        .ok_or_else(|| test_error("Packaged Draw.io runtime is unavailable"))?;
+        .ok_or_else(|| TransferFixture::test_error("Packaged Draw.io runtime is unavailable"))?;
     let result = DrawioRendererOps::render_drawio_with_runtime_path(
         &drawio_block(source),
         &drawio_js,
         preset,
     );
     let DiagramResult::Ok(svg) = result else {
-        return Err(test_error(format!("Expected Draw.io SVG, got {result:?}")));
+        return Err(TransferFixture::test_error(format!(
+            "Expected Draw.io SVG, got {result:?}"
+        )));
     };
     Ok(svg)
 }

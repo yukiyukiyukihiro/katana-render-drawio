@@ -6,7 +6,7 @@ use super::*;
 fn packaged_drawio_iconfinder_images_use_packaged_data_icons_resource(
     #[case] host: &str,
 ) -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = r#"<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="2" style="shape=image;image=https://cdn3.iconfinder.com/data/icons/user-avatars-1/512/users-3-128.png" vertex="1" parent="1"><mxGeometry width="42" height="42" as="geometry"/></mxCell></root></mxGraphModel>"#;
     let source = source.replace("cdn3.iconfinder.com", &format!("{host}.iconfinder.com"));
     let svg = render_packaged_drawio(&source, DiagramColorPreset::dark())?;
@@ -17,7 +17,7 @@ fn packaged_drawio_iconfinder_images_use_packaged_data_icons_resource(
 
 #[test]
 fn packaged_drawio_arista_images_use_packaged_library_resource() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = r#"<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="2" style="shape=image;image=https://icons.diagrams.net/assets/arista/1/DCS-7050S-52.svg" vertex="1" parent="1"><mxGeometry width="42" height="42" as="geometry"/></mxCell></root></mxGraphModel>"#;
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
     assert!(svg.contains("data:image/svg+xml;base64,"));
