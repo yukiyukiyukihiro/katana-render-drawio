@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn packaged_drawio_preserves_rich_title_and_multiline_label_geometry() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = include_str!("fixtures/drawio/official/templates/business/swot_3.drawio");
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
     let image = SvgRasterizeOps::rasterize_svg(&svg, 1.0)?;
@@ -83,7 +83,7 @@ fn packaged_drawio_keeps_complete_export_bounds(
 
 #[test]
 fn packaged_drawio_resolves_explicit_adaptive_html_text_color() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = include_str!("fixtures/drawio/official/blog/sankey-diagrams.drawio");
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
     let document = roxmltree::Document::parse(&svg)?;
@@ -104,7 +104,7 @@ fn packaged_drawio_resolves_explicit_adaptive_html_text_color() -> TestResult<()
 #[cfg(target_os = "macos")]
 #[test]
 fn packaged_drawio_inherits_html_line_height_before_export() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = include_str!("fixtures/drawio/official/templates/education/t_4.drawio");
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
     let image = SvgRasterizeOps::rasterize_svg(&svg, 1.0)?;
@@ -133,7 +133,7 @@ fn packaged_drawio_keeps_multipage_graph_export_size(
 }
 
 fn verify_export_size(source: &str, expected: (u32, u32)) -> TestResult<RasterizedSvg> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
     let image = SvgRasterizeOps::rasterize_svg(&svg, 1.0)?;
     if cfg!(target_os = "macos") {

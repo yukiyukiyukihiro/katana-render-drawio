@@ -9,7 +9,7 @@ fn packaged_drawio_connector_paints_shaft_and_right_arrow(
     #[case] stroke_style: &str,
     #[case] expected_rgb: [u8; 3],
 ) -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = include_str!("support/drawio_issue_138.xml").replace(
         "edgeStyle=orthogonalEdgeStyle;",
         &format!("edgeStyle=orthogonalEdgeStyle;{stroke_style}"),
@@ -28,7 +28,7 @@ fn packaged_drawio_stencil_uses_exact_adaptive_stroke(
     #[case] preset: &DiagramColorPreset,
     #[case] expected_stroke: &str,
 ) -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = r##"<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>
       <mxCell id="2" style="shape=mxgraph.floorplan.wall;fillColor=#000000;strokeWidth=1;"
         vertex="1" parent="1"><mxGeometry x="10" y="10" width="100" height="10" as="geometry"/>
@@ -47,7 +47,7 @@ fn packaged_drawio_stencil_uses_exact_adaptive_stroke(
 #[case::current("https://app.diagrams.net/images/drawlogo48.png")]
 #[case::retired("http://www.jgraph.com/assets/img/drawlogo32.png")]
 fn packaged_drawio_resolves_html_label_images(#[case] url: &str) -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = format!(
         r#"<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="2" value="&lt;img src=&quot;{url}&quot; width=&quot;32&quot; height=&quot;32&quot;/&gt;" style="text;html=1;strokeColor=none;fillColor=none;" vertex="1" parent="1"><mxGeometry width="50" height="50" as="geometry"/></mxCell></root></mxGraphModel>"#
     );
@@ -91,7 +91,7 @@ fn packaged_drawio_resolves_html_label_images(#[case] url: &str) -> TestResult<(
 
 #[test]
 fn packaged_drawio_materializes_linked_background_page_before_rasterizing() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = r##"<mxfile>
       <diagram id="foreground"><mxGraphModel backgroundImage="{&quot;src&quot;:&quot;data:page/id,background&quot;,&quot;width&quot;:100,&quot;height&quot;:100}"><root>
         <mxCell id="0"/><mxCell id="1" parent="0"/>
@@ -121,7 +121,7 @@ fn packaged_drawio_materializes_linked_background_page_before_rasterizing() -> T
 
 #[test]
 fn packaged_drawio_linked_page_keeps_independent_background_color() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = include_str!("fixtures/drawio/official/blog/background-page.drawio");
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
     let image = SvgRasterizeOps::rasterize_svg(&svg, 1.0)?;
@@ -142,7 +142,7 @@ fn packaged_drawio_linked_page_keeps_independent_background_color() -> TestResul
 
 #[test]
 fn packaged_drawio_keeps_non_color_font_size_declaration_unchanged() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = r##"<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>
       <mxCell id="2" value="&lt;div style='font-size:7px'&gt;Label&lt;/div&gt;" style="html=1;fontSize=7;" vertex="1" parent="1">
         <mxGeometry x="10" y="10" width="100" height="40" as="geometry"/>
@@ -155,7 +155,7 @@ fn packaged_drawio_keeps_non_color_font_size_declaration_unchanged() -> TestResu
 
 #[test]
 fn packaged_drawio_resolves_short_hex_adaptive_backgrounds() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = include_str!("fixtures/drawio/official/blog/jtbd-forces-diagram.drawio");
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
     let document = roxmltree::Document::parse(&svg)?;

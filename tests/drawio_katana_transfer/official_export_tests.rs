@@ -12,7 +12,7 @@ fn packaged_drawio_preserves_official_export_bounds(
     #[case] width: u32,
     #[case] height: u32,
 ) -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
     let image = SvgRasterizeOps::rasterize_svg(&svg, 1.0)?;
     assert!(
@@ -26,7 +26,7 @@ fn packaged_drawio_preserves_official_export_bounds(
 
 #[test]
 fn packaged_drawio_renders_er_cardinality_markers() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = include_str!("../fixtures/drawio/official/templates/software/database_3.drawio");
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
     let image = SvgRasterizeOps::rasterize_svg(&svg, 1.0)?;
@@ -73,7 +73,7 @@ fn assert_er_cardinality_paths(source: &str, svg: &str) -> TestResult<()> {
 
 #[test]
 fn packaged_drawio_step_analysis_keeps_default_nested_label_text_white() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source =
         include_str!("../fixtures/drawio/official/templates/business/step_analysis.drawio");
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;
@@ -97,7 +97,7 @@ fn packaged_drawio_step_analysis_keeps_default_nested_label_text_white() -> Test
 
 #[test]
 fn packaged_drawio_keeps_scaled_page_first_paint_row() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source =
         include_str!("../fixtures/drawio/official/templates/education/educational_11.drawio");
     let svg = render_packaged_drawio(source, DiagramColorPreset::dark())?;

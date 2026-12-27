@@ -80,13 +80,16 @@ mod tests {
     use super::{BundledResource, RuntimeResourceLoader, drawio_script};
     use crate::markdown::runtime_assets::RuntimeAsset;
     use crate::markdown::{DiagramBlock, DiagramKind, DiagramResult};
-    use katana_render_support::runtime_resource_loader::test_support::assert_bundled_resource_shares_the_same_immutable_source;
+    use katana_render_support::runtime_resource_loader::test_support::BundledResourceCheck;
 
     #[test]
     fn bundled_resources_share_the_same_immutable_source() -> std::io::Result<()> {
         let dir = tempfile::tempdir()?;
         let path = dir.path().join("missing");
-        assert_bundled_resource_shares_the_same_immutable_source(&path, drawio_script)
+        BundledResourceCheck::assert_bundled_resource_shares_the_same_immutable_source(
+            &path,
+            drawio_script,
+        )
     }
 
     #[test]

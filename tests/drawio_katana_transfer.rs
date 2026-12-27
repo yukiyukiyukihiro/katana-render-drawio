@@ -7,7 +7,7 @@ use katana_render_runtime::markdown::{DiagramBlock, DiagramKind, DiagramResult};
 use std::path::{Path, PathBuf};
 #[path = "support/katana_transfer.rs"]
 mod katana_transfer;
-use katana_transfer::{TestResult, env_guard, missing_runtime_path, test_error};
+use katana_transfer::{TestResult, TransferFixture};
 #[path = "support/katana_env_override.rs"]
 mod katana_env_override;
 use katana_env_override::EnvOverride;
@@ -19,7 +19,7 @@ use std::thread;
 
 #[test]
 fn returns_not_installed_without_drawio_js() -> TestResult<()> {
-    let missing_path = missing_runtime_path("drawio");
+    let missing_path = TransferFixture::missing_runtime_path("drawio");
 
     let result = DrawioRendererOps::render_drawio_with_runtime_path(
         &drawio_block(SIMPLE_DRAWIO_XML),
@@ -35,7 +35,7 @@ fn returns_not_installed_without_drawio_js() -> TestResult<()> {
             assert_eq!(install_path, missing_path);
         }
         other => {
-            return Err(test_error(format!(
+            return Err(TransferFixture::test_error(format!(
                 "Expected Draw.io NotInstalled, got {other:?}"
             )));
         }
@@ -45,7 +45,7 @@ fn returns_not_installed_without_drawio_js() -> TestResult<()> {
 
 #[test]
 fn resolve_drawio_js_prefers_env_var() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let custom_path = PathBuf::from("/custom/drawio.min.js");
     let _env = EnvOverride::set("DRAWIO_JS", &custom_path);
 
@@ -71,10 +71,10 @@ fn invalid_drawio_javascript_does_not_fallback_to_native_svg() -> TestResult<()>
 
 #[test]
 fn packaged_drawio_runtime_renders_svg() -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let drawio_js = DrawioRendererOps::find_drawio_js()
         .map_err(std::io::Error::other)?
-        .ok_or_else(|| test_error("Packaged Draw.io runtime is unavailable"))?;
+        .ok_or_else(|| TransferFixture::test_error("Packaged Draw.io runtime is unavailable"))?;
     let runtime_bytes = std::fs::read(&drawio_js)?;
     let runtime_checksum = Sha256::digest(&runtime_bytes)
         .iter()
@@ -89,7 +89,9 @@ fn packaged_drawio_runtime_renders_svg() -> TestResult<()> {
     );
 
     let DiagramResult::Ok(svg) = result else {
-        return Err(test_error(format!("Expected Draw.io SVG, got {result:?}")));
+        return Err(TransferFixture::test_error(format!(
+            "Expected Draw.io SVG, got {result:?}"
+        )));
     };
     assert!(svg.contains("<svg"));
     assert!(svg.contains("Box A"));
@@ -98,7 +100,7 @@ fn packaged_drawio_runtime_renders_svg() -> TestResult<()> {
 
 #[test]
 fn concurrent_drawio_renders_without_drawio_js() -> TestResult<()> {
-    let missing_path = missing_runtime_path("drawio-concurrent");
+    let missing_path = TransferFixture::missing_runtime_path("drawio-concurrent");
 
     let handles = (0..3)
         .map(|index| {
@@ -118,7 +120,11 @@ fn concurrent_drawio_renders_without_drawio_js() -> TestResult<()> {
     for handle in handles {
         match handle.join() {
             Ok(()) => {}
-            Err(_) => return Err(test_error("Draw.io render thread panicked")),
+            Err(_) => {
+                return Err(TransferFixture::test_error(
+                    "Draw.io render thread panicked",
+                ));
+            }
         }
     }
     Ok(())

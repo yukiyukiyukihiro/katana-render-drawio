@@ -8,7 +8,7 @@ fn packaged_drawio_adaptive_background_uses_official_paint(
     #[case] expected_fill: &str,
     #[case] expected_rgb: [u8; 3],
 ) -> TestResult<()> {
-    let _guard = env_guard()?;
+    let _guard = TransferFixture::env_guard()?;
     let source = r##"<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>
       <mxCell id="2" style="whiteSpace=wrap;html=1;" vertex="1" parent="1">
         <mxGeometry x="10" y="10" width="100" height="40" as="geometry"/>
