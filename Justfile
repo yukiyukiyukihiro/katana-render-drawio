@@ -47,7 +47,7 @@ update-runtime-scripts:
     #!/usr/bin/env bash
     set -euo pipefail
     resolve_main() {
-      local repo="HiroyukiFuruno/$1" tip
+      local repo="yukiyukiyukihiro/$1" tip
       tip="$(git ls-remote --exit-code "https://github.com/$repo.git" refs/heads/main | cut -f1)"
       [[ "$tip" =~ ^[0-9a-f]{40}$ ]] || return 1
       printf 'github:%s#%s' "$repo" "$tip"
